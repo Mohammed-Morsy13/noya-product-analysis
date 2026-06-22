@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOYA — Product Performance Analysis</title>
+<style>
+  :root{
+    --bg:#0d1117; --card:#161b22; --line:#21262d; --text:#e6edf3;
+    --muted:#8b949e; --accent:#58a6ff; --green:#3fb950; --red:#f85149; --amber:#d29922;
+    --purple:#bc8cff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:15px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;padding:32px 20px;max-width:1120px;margin:0 auto}
+  h1{font-size:27px;font-weight:800;letter-spacing:-.4px}
+  h2{font-size:16px;font-weight:700;margin:30px 0 12px;color:var(--accent)}
+  h3{font-size:14px;font-weight:700;margin:0 0 8px;color:var(--text)}
+  .sub{color:var(--muted);font-size:13px;margin-top:4px}
+  .grid{display:grid;gap:14px;margin-top:18px}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  .twocol{grid-template-columns:1fr 1fr}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .kpi .v{font-size:25px;font-weight:800}
+  .kpi .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .delta{font-size:12px;font-weight:700;margin-top:4px}
+  .up{color:var(--green)} .down{color:var(--red)} .flat{color:var(--muted)} .warntext{color:var(--amber);font-weight:800}
+  .stock-low{color:var(--amber);font-weight:800} .stock-ok{color:var(--green);font-weight:800} .stock-out{color:var(--red);font-weight:900}
+  table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+  th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);vertical-align:middle}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--muted);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+  td.hl{color:var(--text);font-weight:700}
+  td.now{color:var(--accent);font-weight:800}
+  .mini{font-size:12px;color:var(--muted);font-weight:500}
+  .arname{font-family:Tahoma,Arial,sans-serif;direction:rtl;unicode-bidi:isolate}
+  .tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:20px;margin-right:6px;white-space:nowrap}
+  .tg{background:rgba(63,185,80,.15);color:var(--green)}
+  .tr{background:rgba(248,81,73,.15);color:var(--red)}
+  .ta{background:rgba(210,153,34,.15);color:var(--amber)}
+  .tb{background:rgba(88,166,255,.15);color:var(--accent)}
+  .tp{background:rgba(188,140,255,.15);color:var(--purple)}
+  .oos-row{background:rgba(248,81,73,.045)}
+  .oos-row-lite{background:rgba(248,81,73,.035);border-radius:6px}
+  ul{margin:6px 0 0 18px} li{margin:7px 0}
+  .barwrap{margin-top:10px}
+  .rowbar{display:grid;grid-template-columns:270px 1fr 110px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+  .rowbar:last-child{border-bottom:none}
+  .pname{font-size:13px;color:var(--muted)}
+  .track{height:26px;background:#0d1117;border-radius:6px;overflow:hidden;border:1px solid #1d2633}
+  .fill{height:100%;background:linear-gradient(90deg,#1f6feb,#58a6ff);border-radius:5px;display:flex;align-items:center;padding:0 8px;color:#fff;font-size:12px;font-weight:800;min-width:38px}
+  .section-note{font-size:13px;margin-top:12px;color:var(--muted)}
+  .callout{border-left:3px solid var(--accent)}
+  .warning{border-left:3px solid var(--amber)}
+  .danger{border-left:3px solid var(--red)}
+  .success{border-left:3px solid var(--green)}
+  footer{margin-top:32px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:14px}
+  @media(max-width:900px){
+    .kpis,.twocol{grid-template-columns:1fr}
+    body{padding:22px 14px}
+    .rowbar{grid-template-columns:1fr}
+    table{font-size:12px}
+    th,td{padding:8px 7px}
+  }
+</style>
+</head>
+<body>
+
+  <h1>NOYA — Product Performance Analysis</h1>
+  <div class="sub">Main week: <strong>Jun 15–21, 2026</strong> vs <strong>Jun 8–14</strong>, <strong>Jun 1–7</strong>, and <strong>May 15–21</strong> · Data source: Zid paid orders by SKU</div>
+
+  <h2>This week at a glance</h2>
+  <div class="grid kpis">
+    <div class="card kpi"><div class="l">Paid Orders</div><div class="v">56</div><div class="delta down">▼ 33% vs Jun 8–14</div></div>
+    <div class="card kpi"><div class="l">Top Product</div><div class="v">#0047</div><div class="delta flat arname">عباية - طباعة مخططة</div></div>
+    <div class="card kpi"><div class="l">Top Product Stock</div><div class="v">10</div><div class="delta up">Not out of stock</div></div>
+    <div class="card kpi"><div class="l">Winning Products OOS?</div><div class="v">No</div><div class="delta up">Low-stock risk only</div></div>
+  </div>
+
+  <h2>Important stock check — did any winning product go out of stock?</h2>
+  <div class="card success" style="overflow-x:auto">
+    <p><span class="tag tg">Double checked</span><strong>No winning/current top product is out of stock.</strong></p>
+    <p class="section-note">The issue is not that a winning product went fully out of stock. The real stock concern is low inventory on two selling SKUs: <strong>#0051 has 4 units</strong> and <strong>#0046 has 2 units</strong>.</p>
+    <table>
+      <thead><tr><th>SKU</th><th>Product name</th><th>Jun 15–21 orders</th><th>Current stock</th><th>Out of stock?</th><th>Read</th></tr></thead>
+      <tbody><tr><td class='hl'>#0047</td><td class='arname'>عباية - طباعة مخططة</td><td>11</td><td class='stock-ok'>10</td><td class='up'>No</td><td>Main winner; safe, but do not overscale without monitoring.</td></tr>
+<tr><td class='hl'>#0045</td><td class='arname'>عباية - طباعة من الخلف - مخططة بنفسجي</td><td>6</td><td class='stock-ok'>43</td><td class='up'>No</td><td>Demand dropped, but stock is healthy.</td></tr>
+<tr><td class='hl'>#0051</td><td class='arname'>عباية مخططة بالاطراف بنفسجي</td><td>6</td><td class='stock-low'>4</td><td class='up'>No</td><td>Not out of stock, but low-stock risk.</td></tr>
+<tr><td class='hl'>#0052</td><td class='arname'>عباية مخططه من الاطراف برقندي</td><td>6</td><td class='stock-ok'>13</td><td class='up'>No</td><td>Stable stock.</td></tr>
+<tr><td class='hl'>#0044</td><td class='arname'>عباية زيتي طباعة</td><td>6</td><td class='stock-ok'>10</td><td class='up'>No</td><td>Stable seller with enough short-term stock.</td></tr>
+<tr><td class='hl'>#003</td><td class='arname'>عباية - اسود طباعة - مخططه من النص</td><td>6</td><td class='stock-ok'>10</td><td class='up'>No</td><td>Still selling; stock is not the blocker.</td></tr>
+<tr><td class='hl'>#0046</td><td class='arname'>عباية - طباعة دانتيل</td><td>4</td><td class='stock-low'>2</td><td class='up'>No</td><td>Not out of stock, but very low-stock risk.</td></tr>
+<tr><td class='hl'>#002</td><td class='arname'>عباية ربع فراشة طبعة مربعات كريب أسود صيفي</td><td>4</td><td class='stock-ok'>19</td><td class='up'>No</td><td>Stock is not the issue; demand fell.</td></tr></tbody>
+    </table>
+  </div>
+
+  <h2>Overall paid-order trend</h2>
+  <div class="card" style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Period</th><th>Paid orders</th><th>Vs Jun 15–21</th><th>Read</th></tr></thead>
+      <tbody>
+        <tr><td>May 15–21</td><td class="hl">154</td><td class="up">+175%</td><td>Best reference week</td></tr>
+        <tr><td>Jun 1–7</td><td class="hl">117</td><td class="up">+109%</td><td>Decline starts</td></tr>
+        <tr><td>Jun 8–14</td><td class="hl">83</td><td class="up">+48%</td><td>Continued drop</td></tr>
+        <tr style="border-top:2px solid var(--line)"><td class="now">Jun 15–21</td><td class="now">56</td><td class="down">Weakest week</td><td>Broad demand decline, not one SKU only</td></tr>
+      </tbody>
+    </table>
+    <p class="section-note">The core issue is a general order-volume drop. Product performance is down across most leading SKUs, so the problem is likely traffic/creative/offer momentum rather than a single product stockout.</p>
+  </div>
+
+  <h2>Current-week product ranking</h2>
+  <div class="card">
+    <div class="barwrap">
+      
+      <div class="rowbar ">
+        <div class="pname">#0047 · <span class="arname">عباية - طباعة مخططة</span></div>
+        <div class="track"><div class="fill" style="width:100%">11</div></div>
+        <div class="hl">5,445 SAR</div>
+      </div>
+    
+      <div class="rowbar ">
+        <div class="pname">#0045 · <span class="arname">عباية - طباعة من الخلف - مخططة بنفسجي</span></div>
+        <div class="track"><div class="fill" style="width:55%">6</div></div>
+        <div class="hl">2,970 SAR</div>
+      </div>
+    
+      <div class="rowbar ">
+        <div class="pname">#0051 · <span class="arname">عباية مخططة بالاطراف بنفسجي</span></div>
+        <div class="track"><div class="fill" style="width:55%">6</div></div>
+        <div class="hl">2,970 SAR</div>
+      </div>
+    
+      <div class="rowbar ">
+        <div class="pname">#0052 · <span class="arname">عباية مخططه من الاطراف برقندي</span></div>
+        <div class="track"><div class="fill" style="width:55%">6</div></div>
+        <div class="hl">2,970 SAR</div>
+      </div>
+    
+      <div class="rowbar ">
+        <div class="pname">#0044 · <span class="arname">عباية زيتي طباعة</span></div>
+        <div class="track"><div class="fill" style="width:55%">6</div></div>
+        <div class="hl">2,970 SAR</div>
+      </div>
+    
+      <div class="rowbar ">
+        <div class="pname">#003 · <span class="arname">عباية - اسود طباعة - مخططه من النص</span></div>
+        <div class="track"><div class="fill" style="width:55%">6</div></div>
+        <div class="hl">2,970 SAR</div>
+      </div>
+    
+      <div class="rowbar ">
+        <div class="pname">#0046 · <span class="arname">عباية - طباعة دانتيل</span></div>
+        <div class="track"><div class="fill" style="width:36%">4</div></div>
+        <div class="hl">1,980 SAR</div>
+      </div>
+    
+      <div class="rowbar ">
+        <div class="pname">#002 · <span class="arname">عباية ربع فراشة طبعة مربعات كريب أسود صيفي</span></div>
+        <div class="track"><div class="fill" style="width:36%">4</div></div>
+        <div class="hl">1,360 SAR</div>
+      </div>
+    
+      <div class="rowbar ">
+        <div class="pname">#004 · <span class="arname">عباية ربع كلوش طباعة ازرق</span></div>
+        <div class="track"><div class="fill" style="width:27%">3</div></div>
+        <div class="hl">1,485 SAR</div>
+      </div>
+    
+      <div class="rowbar ">
+        <div class="pname">#0050 · <span class="arname">عباية بخطوط طولية وياقة</span></div>
+        <div class="track"><div class="fill" style="width:18%">2</div></div>
+        <div class="hl">990 SAR</div>
+      </div>
+    
+      <div class="rowbar oos-row-lite">
+        <div class="pname">فوري 9 · <span class="arname">هدب وردي فوري</span></div>
+        <div class="track"><div class="fill" style="width:8%">0</div></div>
+        <div class="hl">0 SAR</div>
+      </div>
+    
+      <div class="rowbar oos-row-lite">
+        <div class="pname">نسخة من 0040# · <span class="arname">عباية - اسود بقيطان ذهبي - فوري</span></div>
+        <div class="track"><div class="fill" style="width:8%">0</div></div>
+        <div class="hl">0 SAR</div>
+      </div>
+    
+      <div class="rowbar oos-row-lite">
+        <div class="pname">نسخة من 0027# · <span class="arname">عباية - اسود مع دانتيل - فوري</span></div>
+        <div class="track"><div class="fill" style="width:8%">0</div></div>
+        <div class="hl">0 SAR</div>
+      </div>
+    
+      <div class="rowbar oos-row-lite">
+        <div class="pname">نسخة من 0030# · <span class="arname">عباية - اسود فوري</span></div>
+        <div class="track"><div class="fill" style="width:8%">0</div></div>
+        <div class="hl">0 SAR</div>
+      </div>
+    
+    </div>
+    <p class="section-note">Revenue shown here is estimated as: paid orders containing SKU × current sale price. Exact item-level revenue requires line-item export/order-detail aggregation.</p>
+  </div>
+
+  <h2>Product performance comparison + averages</h2>
+  <div class="card" style="overflow-x:auto">
+    <table>
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>May 15–21</th>
+          <th>Jun 1–7</th>
+          <th>Jun 8–14</th>
+          <th style="color:var(--accent)">Jun 15–21</th>
+          <th>WoW</th>
+          <th>Avg orders / wk</th>
+          <th>Est. revenue now</th>
+          <th>Avg est. revenue / wk</th>
+          <th>Stock</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td class="hl">#0047<br><span class="mini arname">عباية - طباعة مخططة</span></td>
+          <td>32</td>
+          <td>25</td>
+          <td>12</td>
+          <td class="now">11</td>
+          <td class="down">▼ -8%</td>
+          <td>20.0</td>
+          <td>5,445 SAR</td>
+          <td>9,900 SAR</td>
+          <td><span class="stock-ok">10</span></td>
+          <td><span class="tag tg">Scale</span>Scale carefully</td>
+        </tr>
+    
+        <tr>
+          <td class="hl">#0045<br><span class="mini arname">عباية - طباعة من الخلف - مخططة بنفسجي</span></td>
+          <td>25</td>
+          <td>19</td>
+          <td>14</td>
+          <td class="now">6</td>
+          <td class="down">▼ -57%</td>
+          <td>16.0</td>
+          <td>2,970 SAR</td>
+          <td>7,920 SAR</td>
+          <td><span class="stock-ok">43</span></td>
+          <td><span class="tag ta">Refresh</span>Refresh creative</td>
+        </tr>
+    
+        <tr>
+          <td class="hl">#0051<br><span class="mini arname">عباية مخططة بالاطراف بنفسجي</span></td>
+          <td>18</td>
+          <td>11</td>
+          <td>8</td>
+          <td class="now">6</td>
+          <td class="down">▼ -25%</td>
+          <td>10.8</td>
+          <td>2,970 SAR</td>
+          <td>5,321 SAR</td>
+          <td><span class="stock-low">4</span></td>
+          <td><span class="tag ta">Stock Risk</span>Low-stock risk</td>
+        </tr>
+    
+        <tr>
+          <td class="hl">#0052<br><span class="mini arname">عباية مخططه من الاطراف برقندي</span></td>
+          <td>8</td>
+          <td>12</td>
+          <td>6</td>
+          <td class="now">6</td>
+          <td class="flat">— 0%</td>
+          <td>8.0</td>
+          <td>2,970 SAR</td>
+          <td>3,960 SAR</td>
+          <td><span class="stock-ok">13</span></td>
+          <td><span class="tag tb">Keep</span>Keep</td>
+        </tr>
+    
+        <tr>
+          <td class="hl">#0044<br><span class="mini arname">عباية زيتي طباعة</span></td>
+          <td>7</td>
+          <td>7</td>
+          <td>9</td>
+          <td class="now">6</td>
+          <td class="down">▼ -33%</td>
+          <td>7.2</td>
+          <td>2,970 SAR</td>
+          <td>3,589 SAR</td>
+          <td><span class="stock-ok">10</span></td>
+          <td><span class="tag tg">Stable</span>Stable</td>
+        </tr>
+    
+        <tr>
+          <td class="hl">#003<br><span class="mini arname">عباية - اسود طباعة - مخططه من النص</span></td>
+          <td>10</td>
+          <td>15</td>
+          <td>9</td>
+          <td class="now">6</td>
+          <td class="down">▼ -33%</td>
+          <td>10.0</td>
+          <td>2,970 SAR</td>
+          <td>4,950 SAR</td>
+          <td><span class="stock-ok">10</span></td>
+          <td><span class="tag tb">Keep</span>Keep</td>
+        </tr>
+    
+        <tr>
+          <td class="hl">#0046<br><span class="mini arname">عباية - طباعة دانتيل</span></td>
+          <td>9</td>
+          <td>6</td>
+          <td>9</td>
+          <td class="now">4</td>
+          <td class="down">▼ -56%</td>
+          <td>7.0</td>
+          <td>1,980 SAR</td>
+          <td>3,465 SAR</td>
+          <td><span class="stock-low">2</span></td>
+          <td><span class="tag ta">Stock Risk</span>Low-stock risk</td>
+        </tr>
+    
+        <tr>
+          <td class="hl">#002<br><span class="mini arname">عباية ربع فراشة طبعة مربعات كريب أسود صيفي</span></td>
+          <td>10</td>
+          <td>7</td>
+          <td>13</td>
+          <td class="now">4</td>
+          <td class="down">▼ -69%</td>
+          <td>8.5</td>
+          <td>1,360 SAR</td>
+          <td>2,890 SAR</td>
+          <td><span class="stock-ok">19</span></td>
+          <td><span class="tag tr">Pause</span>Pause / retest</td>
+        </tr>
+    
+        <tr>
+          <td class="hl">#004<br><span class="mini arname">عباية ربع كلوش طباعة ازرق</span></td>
+          <td>5</td>
+          <td>7</td>
+          <td>5</td>
+          <td class="now">3</td>
+          <td class="down">▼ -40%</td>
+          <td>5.0</td>
+          <td>1,485 SAR</td>
+          <td>2,475 SAR</td>
+          <td><span class="stock-ok">15</span></td>
+          <td><span class="tag tr">Weak</span>Weak</td>
+        </tr>
+    
+        <tr>
+          <td class="hl">#0050<br><span class="mini arname">عباية بخطوط طولية وياقة</span></td>
+          <td>5</td>
+          <td>6</td>
+          <td>2</td>
+          <td class="now">2</td>
+          <td class="flat">— 0%</td>
+          <td>3.8</td>
+          <td>990 SAR</td>
+          <td>1,856 SAR</td>
+          <td><span class="stock-ok">12</span></td>
+          <td><span class="tag tr">Bundle</span>Bundle only</td>
+        </tr>
+    
+        <tr class='oos-row'>
+          <td class="hl">فوري 9<br><span class="mini arname">هدب وردي فوري</span></td>
+          <td>1</td>
+          <td>0</td>
+          <td>0</td>
+          <td class="now">0</td>
+          <td class="flat">—</td>
+          <td>0.2</td>
+          <td>0 SAR</td>
+          <td>106 SAR</td>
+          <td><span class="stock-out">0</span></td>
+          <td><span class="tag tr">Out of Stock</span>OOS / not winning</td>
+        </tr>
+    
+        <tr class='oos-row'>
+          <td class="hl">نسخة من 0040#<br><span class="mini arname">عباية - اسود بقيطان ذهبي - فوري</span></td>
+          <td>0</td>
+          <td>0</td>
+          <td>0</td>
+          <td class="now">0</td>
+          <td class="flat">—</td>
+          <td>0.0</td>
+          <td>0 SAR</td>
+          <td>0 SAR</td>
+          <td><span class="stock-out">0</span></td>
+          <td><span class="tag tr">Out of Stock</span>OOS / no demand</td>
+        </tr>
+    
+        <tr class='oos-row'>
+          <td class="hl">نسخة من 0027#<br><span class="mini arname">عباية - اسود مع دانتيل - فوري</span></td>
+          <td>0</td>
+          <td>0</td>
+          <td>0</td>
+          <td class="now">0</td>
+          <td class="flat">—</td>
+          <td>0.0</td>
+          <td>0 SAR</td>
+          <td>0 SAR</td>
+          <td><span class="stock-out">0</span></td>
+          <td><span class="tag tr">Out of Stock</span>OOS / no demand</td>
+        </tr>
+    
+        <tr class='oos-row'>
+          <td class="hl">نسخة من 0030#<br><span class="mini arname">عباية - اسود فوري</span></td>
+          <td>1</td>
+          <td>0</td>
+          <td>0</td>
+          <td class="now">0</td>
+          <td class="flat">—</td>
+          <td>0.2</td>
+          <td>0 SAR</td>
+          <td>85 SAR</td>
+          <td><span class="stock-out">0</span></td>
+          <td><span class="tag tr">Out of Stock</span>OOS / not winning</td>
+        </tr>
+    
+      </tbody>
+    </table>
+    <p class="section-note">Out-of-stock products are now included in this same performance table. Their numbers show they did not contribute to the current-week drop: all four have 0 paid orders in Jun 15–21.</p>
+  </div>
+
+  <h2>Product sessions availability</h2>
+  <div class="card callout">
+    <p><span class="tag tb">Not available from Zid</span><strong>Product-level sessions are not exposed in the Zid order/product data used here.</strong></p>
+    <p style="margin-top:10px">To add sessions per product, we need a GA4 export by product page path, item view, or landing page for the same periods. Once provided, the report can add: product sessions, product CVR, revenue per session, and traffic-to-order efficiency.</p>
+  </div>
+
+  <h2>Read-out</h2>
+  <div class="grid twocol">
+    <div class="card success">
+      <h3><span class="tag tg">Winner</span>#0047 is still the lead product</h3>
+      <p class="mini"><span class="arname">عباية - طباعة مخططة</span> remains #1 this week with 11 paid orders and 10 units in stock. It is not out of stock.</p>
+    </div>
+    <div class="card warning">
+      <h3><span class="tag ta">Stock watch</span>#0051 and #0046 are not OOS, but risky</h3>
+      <p class="mini"><span class="arname">عباية مخططة بالاطراف بنفسجي</span> has 4 units and <span class="arname">عباية - طباعة دانتيل</span> has 2 units. These are the two SKUs to watch before scaling.</p>
+    </div>
+    <div class="card callout">
+      <h3><span class="tag tb">OOS impact</span>Out-of-stock SKUs are not the cause</h3>
+      <p class="mini">The four out-of-stock SKUs had 0 paid orders in the current week. They were not active winners in the performance window.</p>
+    </div>
+    <div class="card danger">
+      <h3><span class="tag tr">Weak</span>#002 and #0050 should not be scaled</h3>
+      <p class="mini"><span class="arname">عباية ربع فراشة طبعة مربعات كريب أسود صيفي</span> and <span class="arname">عباية بخطوط طولية وياقة</span> have stock, but performance is weak.</p>
+    </div>
+  </div>
+
+  <footer>
+    Source: Zid / NOYA paid orders by SKU and current Zid product inventory. Periods analyzed: May 15–21, Jun 1–7, Jun 8–14, Jun 15–21, 2026. 
+    Revenue is estimated using current sale price × orders containing SKU. SKU-level order counts may differ from exact item quantity when orders contain multiple products.
+  </footer>
+
+</body>
+</html>
